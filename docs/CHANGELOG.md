@@ -8,6 +8,7 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
+- [2026-12-22: Refine dashboard hierarchy, quick search, motion, and obsidian dark mode](#2026-12-22-refine-dashboard-hierarchy-quick-search-motion-and-obsidian-dark-mode)
 - [2026-12-22: Fix the light and dark themes and add a reset](#2026-12-22-fix-the-light-and-dark-themes-and-add-a-reset)
 - [`679bcd7` (2026-12-22): Let visitors set their own ranking weights](#679bcd7-2026-12-22-let-visitors-set-their-own-ranking-weights)
 - [`679bcd7` (2026-12-22): Load the pages faster and stop the layout from jumping](#679bcd7-2026-12-22-load-the-pages-faster-and-stop-the-layout-from-jumping)
@@ -32,6 +33,33 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 - [`ae4f844` (2026-12-15): Add bilingual UI, AI risk, and rewrite READMEs](#ae4f844-2026-12-15-add-bilingual-ui-ai-risk-and-rewrite-readmes)
 - [`93e4e50` (2026-12-15): Update LICENSE](#93e4e50-2026-12-15-update-license)
 - [`84c0832` (2026-12-15): Initial commit: upload World-Salary-Map](#84c0832-2026-12-15-initial-commit-upload-world-salary-map)
+
+---
+
+## 2026-12-22: Refine dashboard hierarchy, quick search, motion, and obsidian dark mode
+
+Tightens typography, card spacing, global navigation, interactive motion, and the dark theme across the dashboard and shared stylesheet.
+
+### What changed
+
+- **Hierarchy and readability:** Framed the overview hero with a 2x2 hairline ledger, unified KPI bands, switched horizontal bar charts to top-aligned untruncated labels, and removed narrow character-width caps on card subtitles and descriptions.
+- **Quick search and filters:** Added a global quick search in the filter bar (`/` or `Cmd+K`, Enter to pick the first match, keyboard navigation with `aria-activedescendant`) for occupations, countries, and sectors, a one-click area reset, collapsible advanced filters and removable active chips in **Jobs**, sticky section jump pills in **AI 2029**, collapsible manual weight sliders in **Careers**, and a dismissible quick guide.
+- **Navigation and touch targets:** Grouped the desktop rail with hairline dividers, added a horizontal scroll fade cue on mobile, and ensured 44px touch targets on the guide close button, filter chips, and AI section buttons.
+- **Motion and print:** Added tab-switch reveal animations, scroll-triggered bar animations, figure count-in, and tactile button press depth, with `prefers-reduced-motion` and `@media print` fallbacks so unvisited sections and bars always print in full.
+- **Dark theme:** Updated the dark palette to obsidian frosted glass (`#070B12` to `#0D1420`) with matching browser `theme-color`, frosted cyan active controls, and improved hero KPI label contrast in light mode.
+
+<details>
+<summary>Changed files (7)</summary>
+
+- `M` `assets/css/style.css` — editorial hierarchy, top-aligned bars, quick search popover z-index, 44px controls, motion/depth, print rules, obsidian dark theme, light KPI label contrast
+- `M` `assets/js/app.js` — global quick search with keyboard/ARIA support, dismissible guide, Jobs progressive filters and chips, AI 2029 jump pills, Careers collapsible weights, tab-only view motion
+- `M` `assets/js/model.js` — update dark `theme-color` to `#070B12`
+- `M` `dashboard/index.html` — quick search markup, area reset button, rail dividers, dark `theme-color`
+- `M` `docs/CHANGELOG.id.md` — this entry in Indonesian
+- `M` `docs/CHANGELOG.md` — this entry
+- `M` `index.html` — update dark `theme-color` to `#070B12`
+
+</details>
 
 ---
 

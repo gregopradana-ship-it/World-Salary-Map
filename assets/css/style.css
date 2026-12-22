@@ -143,6 +143,7 @@
   backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.13);
 }
+:root[data-theme="dark"] .search-pop { background: rgba(11, 17, 29, 0.97); }
 :root[data-theme="dark"] select,
 :root[data-theme="dark"] input[type="search"],
 :root[data-theme="dark"] .seg {
@@ -274,7 +275,7 @@ button, input, select { font: inherit; color: inherit; }
 :root[data-theme="dark"] .btn.primary, :root[data-theme="dark"] .btn.primary:hover { color: #0B1026; }
 .btn[aria-pressed="true"] { background: var(--inset-2); color: var(--ink); border-color: var(--hair-strong); box-shadow: var(--btn-shadow-active); transform: translateY(0.5px); }
 
-.filterbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 14px; border-radius: var(--r-panel); padding: 12px 18px 10px; }
+.filterbar { position: relative; z-index: 30; display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 14px; border-radius: var(--r-panel); padding: 12px 18px 10px; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field > span, .field > label { font-size: 12px; color: var(--ink-3); font-weight: 500; }
 .field-search { flex: 1 1 240px; min-width: 200px; }
@@ -427,7 +428,7 @@ select:hover, input[type="search"]:hover { border-color: var(--ink-3); }
 }
 .guide-close {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 30px; height: 30px; border: 1px solid transparent; border-radius: 6px;
+  width: 44px; height: 44px; border: 1px solid transparent; border-radius: 6px;
   background: transparent; color: var(--ink-3); cursor: pointer;
   transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
@@ -446,7 +447,7 @@ select:hover, input[type="search"]:hover { border-color: var(--ink-3); }
 .more-filters select { width: 100%; }
 .active-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fchip {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
   border: 1px solid var(--hair-strong); border-radius: 999px; background: var(--data-soft);
   color: var(--ink); font-size: 12.5px; font-weight: 500; cursor: pointer;
   box-shadow: var(--btn-shadow);
@@ -463,8 +464,8 @@ select:hover, input[type="search"]:hover { border-color: var(--ink-3); }
 }
 .subnav::-webkit-scrollbar { display: none; }
 .subnav-pill {
-  flex: none; border: 1px solid var(--hair); background: var(--surface); color: var(--ink-2);
-  border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  flex: none; display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--hair); background: var(--surface); color: var(--ink-2);
+  border-radius: 999px; padding: 0 16px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
   box-shadow: var(--btn-shadow);
   transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease-out-expo);
 }
@@ -487,7 +488,7 @@ select:hover, input[type="search"]:hover { border-color: var(--ink-3); }
 .tile:first-child { border-left: 0; }
 .tile.hero { background: var(--data-soft); border-top: 3px solid var(--data); padding-top: 15px; }
 .t-label { font-family: var(--font-code); font-size: 11.5px; color: var(--ink-3); font-weight: 400; line-height: 1.35; }
-.tile.hero .t-label { color: var(--data); font-weight: 600; }
+.tile.hero .t-label { color: var(--link-strong); font-weight: 600; }
 /* angka menyusut mengikuti lebar kotak (mis. rupiah penuh), lalu boleh pindah baris bila tetap tidak muat */
 .t-value { font-family: var(--font-display); font-size: min(26px, 12cqi); font-weight: 400; line-height: 1.12; margin-top: 6px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .tile.hero .t-value { font-size: min(36px, 14cqi); letter-spacing: -0.03em; }
@@ -1093,9 +1094,11 @@ details.how .note { margin-top: var(--s2); }
   .bars-wrap .bar, .cf-bar i { transform: scaleX(1) !important; }
 }
 @media print {
-  .rail, .filterbar, .header-actions, .card-tools { display: none; }
+  .rail, .filterbar, .header-actions, .card-tools, .subnav, .view-pulse { display: none; }
   .shell { display: block; }
   .card, .tile { break-inside: avoid; }
+  .scroll-reveal, .reveal-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .bars-wrap.will-draw .bar, .career.will-draw .cf-bar i { transform: scaleX(1) !important; }
 }
 
 /* Keep the existing glass cards. Give long group labels and touch controls room. */

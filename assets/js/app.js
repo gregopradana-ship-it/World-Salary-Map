@@ -571,9 +571,19 @@
     });
     // Pencarian cepat global (profesi, negara, sektor)
     var qs = $('#f-search'), qpop = $('#f-search-list'), qIdx = -1, qItems = [];
-    function closeSearch() { qpop.hidden = true; qs.setAttribute('aria-expanded', 'false'); qIdx = -1; }
+    function closeSearch() { qpop.hidden = true; qs.setAttribute('aria-expanded', 'false'); qs.removeAttribute('aria-activedescendant'); qIdx = -1; }
     function highlightSearch() {
-      $$('.sp-item', qpop).forEach(function (el, i) { el.classList.toggle('active', i === qIdx); el.setAttribute('aria-selected', String(i === qIdx)); });
+      var activeEl = null;
+      $$('.sp-item', qpop).forEach(function (el, i) {
+        var on = i === qIdx;
+        el.classList.toggle('active', on);
+        el.setAttribute('aria-selected', String(on));
+        if (on) activeEl = el;
+      });
+      if (activeEl) {
+        qs.setAttribute('aria-activedescendant', activeEl.id);
+        activeEl.scrollIntoView({ block: 'nearest' });
+      } else qs.removeAttribute('aria-activedescendant');
     }
     function pickSearch(it) {
       qs.value = ''; closeSearch();
@@ -594,7 +604,7 @@
         qpop.appendChild(h('div', { class: 'sp-group', text: title }));
         arr.forEach(function (it) {
           var idx = qItems.length; qItems.push(it);
-          var btn = h('button', { type: 'button', class: 'sp-item', role: 'option', 'aria-selected': 'false', onclick: function () { pickSearch(it); } },
+          var btn = h('button', { type: 'button', id: 'sp-opt-' + idx, class: 'sp-item', role: 'option', 'aria-selected': 'false', onclick: function () { pickSearch(it); } },
             h('span', { class: 'sp-main', text: it.label }),
             it.meta ? h('span', { class: 'sp-meta', text: it.meta }) : null);
           btn.addEventListener('pointerenter', function () { qIdx = idx; highlightSearch(); });
@@ -614,7 +624,7 @@
       if (qpop.hidden || !qItems.length) return;
       if (e.key === 'ArrowDown') { e.preventDefault(); qIdx = (qIdx + 1) % qItems.length; highlightSearch(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); qIdx = (qIdx - 1 + qItems.length) % qItems.length; highlightSearch(); }
-      else if (e.key === 'Enter' && qIdx >= 0) { e.preventDefault(); pickSearch(qItems[qIdx]); }
+      else if (e.key === 'Enter') { e.preventDefault(); pickSearch(qItems[qIdx >= 0 ? qIdx : 0]); }
     });
     document.addEventListener('click', function (e) { if (!e.target.closest('.field-search')) closeSearch(); });
     document.addEventListener('keydown', function (e) {
@@ -869,7 +879,7 @@
     var top = ranked.slice(0, 12), bottom = ranked.slice(-12).reverse();
     root.appendChild(keyLegend());
     var maxv = top.length ? top[0].v.v : 1;
-    root.appendChild(h('div', { class: 'grid two', id: 'ai-sentiment' },
+    root.appendChild(h('div', { class: 'grid two' },
       chartCard(L('Pekerjaan bergaji tertinggi', 'Highest-paid occupations'), regionTitle() + ' · ' + curLabel() + ' ' + perLabel(), rowsOf(top), {}, [L('Pekerjaan', 'Occupation'), L('Gaji', 'Pay')], L('Klik untuk detail. ', 'Click for details. ') + (state.iso ? '' : L('Nilai = median antarnegara.', 'Values = median across countries.'))),
       chartCard(L('Pekerjaan bergaji terendah', 'Lowest-paid occupations'), regionTitle() + ' · ' + curLabel() + ' ' + perLabel(), rowsOf(bottom), { max: maxv }, [L('Pekerjaan', 'Occupation'), L('Gaji', 'Pay')], L('Skala sama dengan grafik tertinggi agar bisa dibandingkan.', 'Same scale as the highest-paid chart, so the two can be compared.'))));
 
@@ -897,7 +907,7 @@
     } else {
       second = chartCard(L('Rata-rata gaji per sektor (ISIC)', 'Average pay by sector (ISIC)'), cName(c1) + (c1.secYear ? L(' · data ', ' · data ') + c1.secYear : ''), sectorRowsFor([c1]), {}, [L('Sektor', 'Sector'), L('Rata-rata', 'Average')], c1.secScaled ? L('Disesuaikan ke tahun referensi ', 'Scaled to the reference year ') + c1.year + L(' memakai rata-rata total ILO.', ' with the ILO national average.') : null);
     }
-    root.appendChild(h('div', { class: 'grid two', id: 'ai-sentiment' },
+    root.appendChild(h('div', { class: 'grid two' },
       chartCard(L('Gaji per kelompok jabatan (ISCO-08)', 'Pay by occupation group (ISCO-08)'), (state.iso ? regionTitle() : L('Median antarnegara · ', 'Median across countries · ') + regionTitle()) + ' · ' + curLabel() + ' ' + perLabel(), grpRows, {}, [L('Kelompok', 'Group'), L('Rata-rata', 'Average')], L('Sumber: ILOSTAT (rata-rata gaji bulanan karyawan per kelompok jabatan).', 'Source: ILOSTAT (average monthly pay of employees by occupation group).')),
       second));
     return root;
@@ -1313,7 +1323,7 @@
         L('Publik meremehkan risiko sopir truk (33% vs pakar 62%) dan pengacara, tetapi lebih cemas soal guru daripada pakar. Data model sejalan dengan pakar untuk sopir truk (peluang 79%).', 'The public underrates the risk for truck drivers (33% vs 62% of experts) and lawyers, but worries more about teachers than experts do. The model data side with experts on truck drivers (79% probability).')),
       chartCard(L('Pekerja yang mengira AI akan mengganti pekerjaannya dalam 5 tahun', 'Workers who expect AI to replace their job within 5 years'), L('Ipsos AI Monitor 2026, 32 negara (n = 23.532), hanya responden yang bekerja', 'Ipsos AI Monitor 2026, 32 countries (n = 23,532), employed respondents only'), ipsRows, { emph: true, max: 100 }, [L('Negara', 'Country'), L('Persen', 'Share')],
         L('Pekerja Indonesia jauh lebih cemas (56%) daripada rata-rata global (35%), padahal 87% juga memperkirakan pekerjaannya berubah, bukan hilang. Sampel daring Indonesia lebih urban dan berpendidikan.', 'Indonesian workers are far more worried (56%) than the global average (35%), yet 87% also expect their job to change rather than vanish. The Indonesian online sample is more urban and educated.'))));
-    root.appendChild(h('div', { class: 'grid two', id: 'ai-sentiment' },
+    root.appendChild(h('div', { class: 'grid two' },
       chartCard(L('Sikap dalam judul media Indonesia', 'Stance in Indonesian media headlines'), L(A.media.items.length + ' judul tentang pekerjaan dan AI, dikumpulkan lewat mesin pencari pada 15 Des 2026', A.media.items.length + ' headlines about jobs and AI, collected through a search engine on 15 Dec 2026'), stRows, {}, [L('Sikap', 'Stance'), L('Jumlah', 'Count')],
         h('span', null, L('Dikodekan manual, lalu dicek dengan aturan kata kunci di Python: cocok pada ' + pct100(A.media.agreement) + ' judul. ', 'Coded by hand, then checked with keyword rules in Python: they agree on ' + pct100(A.media.agreement) + ' of headlines. '), mediaList)),
       chartCard(L('Sektor yang paling sering disebut aman', 'Sectors most often called safe'), L('Jumlah judul yang menyebut sektor itu tidak tergantikan AI', 'Number of headlines calling the sector irreplaceable by AI'), claimRows, {}, [L('Sektor', 'Sector'), L('Judul', 'Headlines')],
@@ -1390,14 +1400,14 @@
       var filled = c.groupImputed.includes(gi) || c.year!==c.baseYear;
       grpRows.push({ label: grp(gi), sub: 'ISCO ' + gi + (filled ? L(' · diestimasi', ' · estimated') : ''), value: v, text: money(v, { compact: true }), est: filled, tip: md ? [[L('Median', 'Median'), money(md, { compact: true })]] : null });
     }
-    root.appendChild(h('div', { class: 'grid two', id: 'ai-sentiment' },
+    root.appendChild(h('div', { class: 'grid two' },
       chartCard(L('Rata-rata gaji per kelompok jabatan', 'Average pay by occupation group'), (c.cls || 'ISCO') + ' · ' + curLabel() + ' ' + perLabel(), grpRows, {}, [L('Kelompok', 'Group'), L('Rata-rata', 'Average')], c.gMed ? L('Arahkan kursor untuk melihat median.', 'Hover to see the median.') : null),
       chartCard(L('Rata-rata gaji per sektor (ISIC Rev.4)', 'Average pay by sector (ISIC Rev.4)'), c.secYear ? L('Data sektor ', 'Sector data ') + c.secYear : L('Data sektor tidak tersedia', 'No sector data'), sectorRowsFor([c]), {}, [L('Sektor', 'Sector'), L('Rata-rata', 'Average')])));
     var vals = new Map(occ.map(function (o) { var e = estUSD(c, o); return [o.id, e && conv(e.v,c) != null ? { v: conv(e.v, c), lo: conv(e.lo, c), hi: conv(e.hi, c), kind: e.kind } : null]; }));
     var ranked = occ.filter(function (o) { return vals.get(o.id); }).sort(function (a, b) { return vals.get(b.id).v - vals.get(a.id).v; });
     var rows = ranked.slice(0, 15).map(function (o) { return jobRow(o, vals.get(o.id)); });
     var mid = ranked.slice(Math.floor(ranked.length / 2) - 6, Math.floor(ranked.length / 2) + 6).map(function (o) { return jobRow(o, vals.get(o.id)); });
-    root.appendChild(h('div', { class: 'grid two', id: 'ai-sentiment' },
+    root.appendChild(h('div', { class: 'grid two' },
       chartCard(L('15 pekerjaan bergaji tertinggi', '15 highest-paid occupations'), L('Estimasi di ', 'Estimates for ') + cName(c), rows, {}, [L('Pekerjaan', 'Occupation'), L('Gaji', 'Pay')]),
       chartCard(L('Pekerjaan di sekitar median', 'Occupations around the median'), L('Gambaran gaji menengah di ', 'Middle-of-the-range pay in ') + cName(c), mid, { max: rows.length ? rows[0].value : null }, [L('Pekerjaan', 'Occupation'), L('Gaji', 'Pay')], h('span', null, L('Lihat semua di tab ', 'See them all in the '), h('button', { class: 'linkish', type: 'button', onclick: function () { go('pekerjaan'); } }, L('Pekerjaan', 'Occupations')), L('.', ' tab.')))));
     return root;
@@ -1568,12 +1578,12 @@
       var est = occ.map(function (o) { return { o: o, v: vals.get(o.id) }; }).filter(function (x) { return x.v; }).sort(function (a, b) { return b.v.v - a.v.v; });
       var rowsOf = function (arr) { return arr.map(function (x) { return jobRow(x.o, x.v); }); };
       var maxv = est.length ? est[0].v.v : 1;
-      root.appendChild(h('div', { class: 'grid two', id: 'ai-sentiment' },
+      root.appendChild(h('div', { class: 'grid two' },
         chartCard(L('Gaji tertinggi', 'Highest pay'), curLabel() + ' ' + perLabel(), rowsOf(est.slice(0, 8)), {}, [L('Pekerjaan', 'Occupation'), L('Gaji', 'Pay')]),
         chartCard(L('Gaji terendah', 'Lowest pay'), curLabel() + ' ' + perLabel(), rowsOf(est.slice(-8).reverse()), { max: maxv }, [L('Pekerjaan', 'Occupation'), L('Gaji', 'Pay')], L('Skala sama dengan grafik gaji tertinggi.', 'Same scale as the highest-pay chart.'))));
       var grpRows = [];
       for (var gi = 1; gi <= 9; gi++) { var gv = conv(c.g[gi - 1], c); if (gv != null) grpRows.push({ label: grp(gi), sub: 'ISCO ' + gi, value: gv, text: money(gv, { compact: true }), est: c.groupImputed.includes(gi) || c.year!==c.baseYear }); }
-      root.appendChild(h('div', { class: 'grid two', id: 'ai-sentiment' },
+      root.appendChild(h('div', { class: 'grid two' },
         chartCard(L('Gaji per kelompok jabatan', 'Pay by occupation group'), (c.cls || 'ISCO')+', ' + curLabel() + ' ' + perLabel(), grpRows, {}, [L('Kelompok', 'Group'), L('Rata-rata', 'Average')]),
         chartCard(L('Gaji per sektor ekonomi', 'Pay by economic sector'), c.secYear ? L('ISIC Rev.4, data ', 'ISIC Rev.4, data ') + c.secYear : L('Data sektor tidak tersedia', 'No sector data'), sectorRowsFor([c]), {}, [L('Sektor', 'Sector'), L('Rata-rata', 'Average')])));
       root.appendChild(keyLegend());
@@ -2226,8 +2236,11 @@
 
   // ------------------------------------------------------------------ render
   var VIEWS = { ringkasan: viewRingkasan, pekerjaan: viewPekerjaan, ai: viewAI, negara: viewNegara, sektor: viewSektor, negaraku: viewNegaraku, karier: viewKarier, metodologi: viewMetodologi };
+  var lastAnimatedTab = null;
   function render() {
     if (!VIEWS[state.tab]) state.tab = 'ringkasan';
+    var tabChanged = state.tab !== lastAnimatedTab;
+    lastAnimatedTab = state.tab;
     hideTip();
     syncFilters();
     var focusQ = document.activeElement && document.activeElement.type === 'search';
@@ -2238,7 +2251,7 @@
     if (focusQ) { var qi = $('input[type="search"]', view); if (qi) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); } }
     writeHash();
     if (state.job) openDrawer();
-    requestAnimationFrame(triggerViewMotion);
+    if (tabChanged) requestAnimationFrame(triggerViewMotion);
   }
   window.addEventListener('resize', debounce(function () { if (state.tab === 'ai') render(); }, 250));
   window.addEventListener('hashchange', function () {
