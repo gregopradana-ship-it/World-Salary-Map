@@ -617,12 +617,8 @@
       var lbl = h('div', { class: 'ref-label' + (opts.ref.cls ? ' ' + opts.ref.cls : ''), style: { left: (refFrac * 100).toFixed(2) + '%', top: '0px' }, text: opts.ref.label });
       wrap.appendChild(lbl);
       requestAnimationFrame(function () {
-        var gr = wrap.getBoundingClientRect(), lw = lbl.getBoundingClientRect().width;
-        if (lw > 0 && gr.width > 0) {
-          var x = gr.width * refFrac;
-          var minX = lw / 2 + 4, maxX = gr.width - lw / 2 - 4;
-          if (maxX > minX) lbl.style.left = clamp(x, minX, maxX) + 'px';
-        }
+        var edge = lbl.getBoundingClientRect().width / 2 + 4;   // tetap dalam persen, jadi ikut saat lebar layar berubah
+        if (edge > 4) lbl.style.left = 'clamp(' + edge + 'px, ' + (refFrac * 100).toFixed(2) + '%, calc(100% - ' + edge + 'px))';
       });
     }
     return wrap;
@@ -1292,6 +1288,7 @@
   function stanceName(k) { var x = { aman: ['Aman dari AI', 'Safe from AI'], berubah: ['Berubah, tidak hilang', 'Changing, not disappearing'], campuran: ['Campuran', 'Mixed'], terancam: ['Terancam', 'At risk'] }[k]; return x ? L(x[0], x[1]) : k; }
   function sigText(kind, v) { var x = SIG[kind][v]; return L(x[0], x[1]); }
   function scatter(host) {
+    host.drawnWidth = host.clientWidth;
     var pts = occ.filter(function (o) { return o.fo != null && o.llm != null; });
     var W = Math.max(300, host.clientWidth || 800), Hh = Math.round(Math.min(520, Math.max(300, W * 0.55)));
     var m = { l: 48, r: 16, t: 16, b: 44 };
@@ -1429,7 +1426,13 @@
     root.appendChild(card(L('Dua jenis risiko: mesin dan generative AI', 'Two kinds of risk: machines and generative AI'),
       L('Setiap titik satu pekerjaan. Kanan = mudah diotomatisasi mesin atau perangkat lunak rutin; atas = banyak tugas yang bisa dipercepat model bahasa. Klik titik untuk melihat rincian.', 'Each dot is one occupation. Right = easy to automate with machines or routine software; top = many tasks a language model can speed up. Click a dot for details.'),
       wtB.body, [wtB.tool]));
-    requestAnimationFrame(function () { scatter(hostB); });
+    requestAnimationFrame(function () {
+      scatter(hostB);
+      if (!window.ResizeObserver) return;
+      new ResizeObserver(debounce(function () {   // hanya grafik ini yang bergantung pada lebar layar
+        if (hostB.isConnected && hostB.clientWidth && hostB.clientWidth !== hostB.drawnWidth) { hideTip(); scatter(hostB); }
+      }, 250)).observe(hostB);
+    });
 
     // C. AI-resilient
     var res = occ.filter(function (o) { return o.aiClass === 'resilient'; }).sort(function (a, b) { return a.fo - b.fo || a.llm - b.llm; });
@@ -2541,7 +2544,6 @@
     if (state.job) openDrawer();
     if (tabChanged) requestAnimationFrame(triggerViewMotion);
   }
-  window.addEventListener('resize', debounce(function () { if (state.tab === 'ai') render(); }, 250));
   window.addEventListener('hashchange', function () {
     var before = JSON.stringify(state); readHash();
     if (state.lang && state.lang !== LANG) { setLang(state.lang, false); return; }
