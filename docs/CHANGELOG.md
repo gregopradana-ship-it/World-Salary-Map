@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2026-12-29: Resize only the scatter plot in the AI tab](#2026-12-29-resize-only-the-scatter-plot-in-the-ai-tab)
+- [2027-01-02: Hide the grey scrollbar](#2027-01-02-hide-the-grey-scrollbar)
+- [`0462a44` (2026-12-29): Resize only the scatter plot in the AI tab](#0462a44-2026-12-29-resize-only-the-scatter-plot-in-the-ai-tab)
 - [`d988983` (2026-12-28): Add a pull request template](#d988983-2026-12-28-add-a-pull-request-template)
 - [`f1726c5` (2026-12-27): Check every pull request before a maintainer reviews it](#f1726c5-2026-12-27-check-every-pull-request-before-a-maintainer-reviews-it)
 - [`18bc376` (2026-12-25): Open the home page with its own globe](#18bc376-2026-12-25-open-the-home-page-with-its-own-globe)
@@ -58,7 +59,24 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2026-12-29: Resize only the scatter plot in the AI tab
+## 2027-01-02: Hide the grey scrollbar
+
+The grey scrollbar at the right edge of the page is gone. Pages still scroll with the mouse wheel, touch and the keyboard.
+
+### What changed
+
+- **Page and panels (`assets/css/style.css`):** the scrollbar of the page and of every panel that scrolls up and down is hidden.
+- **Wide tables (`assets/css/style.css`):** areas that scroll sideways keep a thin bar without arrows, so a mouse user can see that there is more.
+
+### Changed files (3)
+
+- `M` `assets/css/style.css` — hides the scrollbars
+- `M` `docs/CHANGELOG.id.md` — this entry, and the hash of the previous one
+- `M` `docs/CHANGELOG.md` — this entry, and the hash of the previous one
+
+---
+
+## `0462a44` (2026-12-29): Resize only the scatter plot in the AI tab
 
 Changing the window size rebuilt the whole AI tab, which reset opened tables and the search focus.
 

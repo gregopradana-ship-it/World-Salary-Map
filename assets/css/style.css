@@ -139,6 +139,13 @@
 :root[data-theme="dark"] .tile.hero { --bg: linear-gradient(180deg, rgba(56, 189, 248, 0.12), rgba(14, 165, 233, 0.04)); }
 
 /* ---------- dasar ---------- */
+/* No grey side bar: pages still scroll by wheel, touch and keys. Only areas that scroll sideways keep a thin bar. */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; } }
+html { scrollbar-width: none; }
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 0; height: 6px; }
+  ::-webkit-scrollbar-thumb { border-radius: 3px; background: rgb(128 128 128 / .5); }
+}
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--page-a); }
 /* --under-nav: tepi bawah bilah navigasi yang mengambang. Hasil gulir ke judul atau fokus keyboard tidak tertutup bilah maupun dok. */
