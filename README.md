@@ -58,7 +58,7 @@ Dotted bars mark estimates. P25–P75 describes the middle half of pay, often in
 
 **SaMi** (**Sa**lary **M**ap **I**ntelligence) answers questions about the numbers on this website. The mascot is a small world with a coin on its head, because every figure here is about pay around the world. Open it with the **SaMi** button in the dashboard dock or the mascot at the bottom of the home page, then type a question or pick a suggestion.
 
-Questions go to an AI service (Gemini or Groq) together with the matching figures from this project, and the model is told to use only those figures. If the service cannot be reached, SaMi answers from the data in your browser and says that no AI was involved. Do not enter personal data.
+Questions go to an AI service (Google Gemini) together with the matching figures from this project, and the model is told to use only those figures. If the service cannot be reached, SaMi answers from the data in your browser and says that no AI was involved. Do not enter personal data.
 
 <br clear="left">
 

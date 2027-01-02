@@ -2,7 +2,7 @@
   SaMi (Salary Map Intelligence), the hybrid data assistant for World Salary Map.
   - When WORKER_URL is configured, sends the question plus a compact dynamic context
     built from window.DASHBOARD_DATA and window.WSM to the Cloudflare Worker proxy
-    (Gemini primary, Groq failover).
+    (Gemini).
   - When WORKER_URL is empty, offline, or the proxy is unavailable/rate-limited, falls back
     automatically to a local bilingual rule engine with zero external requests.
   Used by both the landing page (/) and the dashboard (/dashboard/).
@@ -44,9 +44,9 @@ const WORKER_URL = "https://world-salary-bot.febrianggicaesarimmanuel.workers.de
         "UMP 2027 tertinggi dan terendah?",
         "Profesi yang AI-resilient?"
       ],
-      footReady: "Pertanyaan dikirim ke layanan AI (Gemini atau Groq). Jangan tulis data pribadi.",
+      footReady: "Pertanyaan dikirim ke layanan AI (Google Gemini). Jangan tulis data pribadi.",
       footLocal: "Mode lokal: Tidak ada AI yang terlibat.",
-      footAi: (prov) => `Dijawab AI (${prov === "groq" ? "Groq" : "Gemini"}) berdasarkan data World Salary Map.`,
+      footAi: "Dijawab AI (Gemini) berdasarkan data World Salary Map.",
       help: "Coba sebut profesi dan negara (misalnya \"gaji dokter di Indonesia\", \"software developer di Jepang\"), bandingkan dua negara, tanya \"UMP 2027\", \"paling terpapar GenAI\", \"AI-resilient\", atau \"metode 2029\"."
     },
     en: {
@@ -69,9 +69,9 @@ const WORKER_URL = "https://world-salary-bot.febrianggicaesarimmanuel.workers.de
         "Highest and lowest Indonesia UMP?",
         "Which jobs are AI-resilient?"
       ],
-      footReady: "Questions are sent to an AI service (Gemini or Groq). Do not include personal data.",
+      footReady: "Questions are sent to an AI service (Google Gemini). Do not include personal data.",
       footLocal: "Local mode: No AI involved.",
-      footAi: (prov) => `Answered by AI (${prov === "groq" ? "Groq" : "Gemini"}) from World Salary Map data.`,
+      footAi: "Answered by AI (Gemini) from World Salary Map data.",
       help: "Try naming an occupation and country (e.g. \"cashier in Indonesia\", \"software developer in Japan\"), comparing two countries, or asking about \"most exposed to GenAI\", \"AI-resilient\", \"Indonesia UMP\", or \"2029 forecast method\"."
     }
   };
@@ -424,7 +424,7 @@ const WORKER_URL = "https://world-salary-bot.febrianggicaesarimmanuel.workers.de
         if (res.ok) {
           const body = await res.json();
           if (body && body.reply) {
-            return { text: body.reply, mode: "ai", provider: body.provider || "gemini" };
+            return { text: body.reply, mode: "ai" };
           }
         }
       } catch (_) {
@@ -482,7 +482,7 @@ const WORKER_URL = "https://world-salary-bot.febrianggicaesarimmanuel.workers.de
 
   let introAdded = false;
   let lastFootMode = { mode: WORKER_URL ? "ready" : "local" };
-  const footText = (t) => lastFootMode.mode === "ai" ? t.footAi(lastFootMode.provider) : lastFootMode.mode === "ready" ? t.footReady : t.footLocal;
+  const footText = (t) => lastFootMode.mode === "ai" ? t.footAi : lastFootMode.mode === "ready" ? t.footReady : t.footLocal;
 
   function renderStrings() {
     const t = UI[getLang()];
