@@ -8,7 +8,8 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ## Daftar Isi
 
-- [2027-01-02: Sembunyikan scrollbar abu-abu](#2027-01-02-sembunyikan-scrollbar-abu-abu)
+- [2027-01-02: Asisten hanya memakai Gemini](#2027-01-02-asisten-hanya-memakai-gemini)
+- [`ef09ee3` (2027-01-02): Sembunyikan scrollbar abu-abu](#ef09ee3-2027-01-02-sembunyikan-scrollbar-abu-abu)
 - [`0462a44` (2026-12-29): Sesuaikan ukuran diagram pencar saja di tab AI](#0462a44-2026-12-29-sesuaikan-ukuran-diagram-pencar-saja-di-tab-ai)
 - [`d988983` (2026-12-28): Tambah template pull request](#d988983-2026-12-28-tambah-template-pull-request)
 - [`f1726c5` (2026-12-27): Periksa setiap pull request sebelum ditinjau pengelola](#f1726c5-2026-12-27-periksa-setiap-pull-request-sebelum-ditinjau-pengelola)
@@ -59,7 +60,28 @@ Keterangan status: `A` Ditambahkan · `M` Diubah · `D` Dihapus · `R` Diganti n
 
 ---
 
-## 2027-01-02: Sembunyikan scrollbar abu-abu
+## 2027-01-02: Asisten hanya memakai Gemini
+
+Layanan AI cadangan dihapus karena tidak dipakai. SaMi sekarang hanya memakai Google Gemini, dan tetap menjawab dari data situs kalau Gemini tidak tersambung.
+
+### Ringkasan perubahan
+
+- **Worker (`worker/worker.js`, `worker/wrangler.toml`):** kode dan pengaturan layanan cadangan dihapus. Model Gemini cadangan yang lama diganti `gemini-3.8-flash`. Worker perlu di-deploy ulang supaya ini berlaku.
+- **Tampilan (`assets/js/bot.js`):** keterangan di bawah jawaban hanya menyebut Gemini.
+
+### Berkas berubah (7)
+
+- `M` `README.md` — hanya menyebut Gemini
+- `M` `assets/js/bot.js` — menyebut Gemini sebagai sumber jawaban
+- `M` `docs/CHANGELOG.id.md` — entri ini, dan hash entri sebelumnya
+- `M` `docs/CHANGELOG.md` — entri ini, dan hash entri sebelumnya
+- `M` `docs/README.id.md` — hanya menyebut Gemini
+- `M` `worker/worker.js` — hanya bertanya ke Gemini
+- `M` `worker/wrangler.toml` — pengaturan layanan yang dihapus sudah tidak ada
+
+---
+
+## `ef09ee3` (2027-01-02): Sembunyikan scrollbar abu-abu
 
 Scrollbar abu-abu di tepi kanan halaman sudah tidak tampil. Halaman tetap bisa digulir dengan roda mouse, sentuhan, dan keyboard.
 

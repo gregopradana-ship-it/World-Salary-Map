@@ -58,7 +58,7 @@ Batang bertitik menandai estimasi. P25–P75 menggambarkan separuh tengah distri
 
 **SaMi** (**Sa**lary **M**ap **I**ntelligence) menjawab pertanyaan tentang angka di website ini. Maskotnya dunia kecil dengan koin di kepala, karena semua angka di sini tentang gaji di seluruh dunia. Buka lewat tombol **SaMi** di dok dashboard atau maskot di bagian bawah halaman depan, lalu ketik pertanyaan atau pilih salah satu saran.
 
-Pertanyaan dikirim ke layanan AI (Gemini atau Groq) bersama angka yang sesuai dari proyek ini, dan modelnya diminta hanya memakai angka tersebut. Jika layanan itu tidak bisa dihubungi, SaMi menjawab dari data di peramban dan menyebutkan bahwa tidak ada AI yang terlibat. Jangan menulis data pribadi.
+Pertanyaan dikirim ke layanan AI (Google Gemini) bersama angka yang sesuai dari proyek ini, dan modelnya diminta hanya memakai angka tersebut. Jika layanan itu tidak bisa dihubungi, SaMi menjawab dari data di peramban dan menyebutkan bahwa tidak ada AI yang terlibat. Jangan menulis data pribadi.
 
 <br clear="left">
 

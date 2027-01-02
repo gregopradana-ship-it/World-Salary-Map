@@ -8,7 +8,8 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ## Contents
 
-- [2027-01-02: Hide the grey scrollbar](#2027-01-02-hide-the-grey-scrollbar)
+- [2027-01-02: The assistant uses Gemini only](#2027-01-02-the-assistant-uses-gemini-only)
+- [`ef09ee3` (2027-01-02): Hide the grey scrollbar](#ef09ee3-2027-01-02-hide-the-grey-scrollbar)
 - [`0462a44` (2026-12-29): Resize only the scatter plot in the AI tab](#0462a44-2026-12-29-resize-only-the-scatter-plot-in-the-ai-tab)
 - [`d988983` (2026-12-28): Add a pull request template](#d988983-2026-12-28-add-a-pull-request-template)
 - [`f1726c5` (2026-12-27): Check every pull request before a maintainer reviews it](#f1726c5-2026-12-27-check-every-pull-request-before-a-maintainer-reviews-it)
@@ -59,7 +60,28 @@ Status legend: `A` Added · `M` Modified · `D` Deleted · `R` Renamed
 
 ---
 
-## 2027-01-02: Hide the grey scrollbar
+## 2027-01-02: The assistant uses Gemini only
+
+The backup AI service is removed because it is not used. SaMi now uses Google Gemini only, and still answers from the data of the site when Gemini cannot be reached.
+
+### What changed
+
+- **Worker (`worker/worker.js`, `worker/wrangler.toml`):** the code and settings of the backup service are gone. The oldest Gemini fallback is replaced by `gemini-3.8-flash`. The Worker has to be deployed again before this applies.
+- **Display (`assets/js/bot.js`):** the note below an answer names Gemini only.
+
+### Changed files (7)
+
+- `M` `README.md` — names Gemini only
+- `M` `assets/js/bot.js` — names Gemini as the source of an answer
+- `M` `docs/CHANGELOG.id.md` — this entry, and the hash of the previous one
+- `M` `docs/CHANGELOG.md` — this entry, and the hash of the previous one
+- `M` `docs/README.id.md` — names Gemini only
+- `M` `worker/worker.js` — asks Gemini only
+- `M` `worker/wrangler.toml` — settings of the removed service are gone
+
+---
+
+## `ef09ee3` (2027-01-02): Hide the grey scrollbar
 
 The grey scrollbar at the right edge of the page is gone. Pages still scroll with the mouse wheel, touch and the keyboard.
 

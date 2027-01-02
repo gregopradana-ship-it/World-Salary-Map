@@ -1,9 +1,8 @@
 /*
   Cloudflare Worker proxy for SaMi, the World Salary Map data assistant.
-  Primary: Google AI Studio (Gemini API via GEMINI_API_KEY secret).
-  Failover: Groq (Llama 3.3 70B via GROQ_API_KEY secret).
-  Configure at least one secret in Cloudflare Dashboard -> Settings -> Variables and Secrets
-  or via `npx wrangler secret put GEMINI_API_KEY` and `npx wrangler secret put GROQ_API_KEY`.
+  Model: Google AI Studio (Gemini API via GEMINI_API_KEY secret).
+  Add the secret in Cloudflare Dashboard -> Settings -> Variables and Secrets
+  or via `npx wrangler secret put GEMINI_API_KEY`.
   Never commit API keys to Git.
 */
 
@@ -112,34 +111,6 @@ async function callGemini(apiKey, model, systemPrompt, history, question) {
   return text;
 }
 
-async function callGroq(apiKey, model, systemPrompt, history, question) {
-  const messages = [{ role: "system", content: systemPrompt }];
-  for (const h of history) {
-    messages.push({ role: h.role === "assistant" ? "assistant" : "user", content: h.text });
-  }
-  messages.push({ role: "user", content: question });
-
-  const res = await fetch("https://api.groq.com/openai/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature: 0.2,
-      max_tokens: 380
-    }),
-    signal: AbortSignal.timeout(12000)
-  });
-  if (!res.ok) throw new Error(`groq_${res.status}`);
-  const body = await res.json();
-  const text = body?.choices?.[0]?.message?.content?.trim();
-  if (!text) throw new Error("groq_empty");
-  return text;
-}
-
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -154,7 +125,6 @@ export default {
     if (request.method === "GET") {
       const providers = [];
       if (env.GEMINI_API_KEY) providers.push("gemini");
-      if (env.GROQ_API_KEY) providers.push("groq");
       return json({ ok: true, providers }, 200, cors);
     }
 
@@ -202,9 +172,8 @@ export default {
       env.GEMINI_MODEL || "gemini-3.5-flash-lite",
       "gemini-3.5-flash-lite",
       "gemini-flash-latest",
-      "gemini-2.5-flash"
+      "gemini-3.8-flash"
     ])];
-    const groqModel = env.GROQ_MODEL || "llama-3.3-70b-versatile";
     const errors = [];
 
     if (env.GEMINI_API_KEY) {
@@ -215,15 +184,6 @@ export default {
         } catch (e) {
           errors.push(String(e.message || e));
         }
-      }
-    }
-
-    if (env.GROQ_API_KEY) {
-      try {
-        const reply = await callGroq(env.GROQ_API_KEY, groqModel, systemPrompt, history, question);
-        return json({ reply, provider: "groq", model: groqModel }, 200, cors);
-      } catch (e) {
-        errors.push(String(e.message || e));
       }
     }
 
